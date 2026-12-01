@@ -4,32 +4,70 @@ app [main!] {
 }
 
 import cli.Stdout
+import cli.Stderr
 import cli.File
 import cli.Path
 import cli.Env
+import cli.OsStr
 import Solutions/Day01 as Day01
 
 main! = |args| {
-	match args {
-		[x] => {
-			day = x.to_str_try()? |> U64.from_str()?
-			input = input_for_day!(day)?
-
-			(part1, part2) = solution_for_day(day)?
-
-			Stdout.line!("Part 1: ${part1(input).to_str()}")?
-			Stdout.line!("Part 2: ${part2(input).to_str()}")?
+	match run!(args) {
+		Ok((part1, part2)) => {
+			Stdout.line!("Part 1: ${part1.to_str()}")?
+			Stdout.line!("Part 2: ${part2.to_str()}")?
+			Ok({})
 		}
-		_ => {
+		Err(InputNotFound) => {
+			Stderr.line!("Unable to find puzzle input for selected day. Are you sure it's downloaded?")?
+			Err(Exit(1))
+		}
+		Err(InvalidDay) => {
+			Stderr.line!("Invalid day provided. Days must be integers between 1 and 12.")?
+			Err(Exit(1))
+		}
+		Err(NoSolutionFound) => {
+			Stderr.line!("Unable to find a solution for the selected day.")?
+			Err(Exit(1))
+		}
+		Err(InvalidArgument) => {
 			name = Env.program_name!()?
 			Stdout.line!("Usage: ${name.display()} <day>")?
+			Ok({})
 		}
 	}
-	Ok({})
+}
+
+run! = |args| {
+	match args {
+		[x] => {
+			day = parse_day(x)?
+
+			(part1, part2) = solution_for_day(day)?
+			input = input_for_day!(day)?
+
+			Ok((part1(input), part2(input)))
+		}
+		_ => Err(InvalidArgument)
+	}
+}
+
+parse_day : OsStr -> Try(U64, [InvalidDay])
+parse_day = |x| {
+	day_str = x.to_str_try() ? |_| InvalidDay
+	day = U64.from_str(day_str) ? |_| InvalidDay
+
+	match day {
+		d if d >= 1 and d <= 12 => Ok(d)
+		_ => Err(InvalidDay)
+	}
 }
 
 input_for_day! : U64 => _
-input_for_day! = |day| Path.read_utf8!("./inputs/${pad_left(day.to_str(), 2, "0")}.txt")
+input_for_day! = |day| match Path.read_utf8!("./inputs/${pad_left(day.to_str(), 2, "0")}.txt") {
+	Ok(input) => Ok(input)
+	Err(_) => Err(InputNotFound)
+}
 
 pad_left : Str, U64, Str -> Str
 pad_left = |s, width, pad_char| {
@@ -41,9 +79,9 @@ pad_left = |s, width, pad_char| {
 	}
 }
 
-Solution : (Answer, Answer)
+Solution(a) : (Answer(a), Answer(a))
 
-Answer : Str -> U64
+Answer(a) : Str -> a
 
 solution_for_day : U64 -> Try(Solution, [NoSolutionFound])
 solution_for_day = |day| {
