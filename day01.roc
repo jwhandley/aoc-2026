@@ -21,13 +21,18 @@ part1 = |input| {
 	nums : List(U64)
 	nums = input.split_on("\n").keep_oks(|l| U64.from_str(l))
 
+	counts : Dict(U64, U64)
 	counts = nums.fold(
 		Dict.empty(),
-		|state, next| {
-			total = (state.get(next) ?? 0.U64) + 1
-			state.insert(next, total)
-		},
+		|acc, next| acc.update(
+			next,
+			|v| match v {
+				Ok(value) => Ok(value + 1)
+				Err(Missing) => Ok(1)
+			},
+		),
 	)
+
 	result = counts
 		.to_list()
 		.sort_by_reversed(|(_, v)| v)
