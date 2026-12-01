@@ -41,9 +41,11 @@ pad_left = |s, width, pad_char| {
 	}
 }
 
-Solution : Str -> U64
+Solution : (Answer, Answer)
 
-solution_for_day : U64 -> Try((Solution, Solution), [NoSolutionFound])
+Answer : Str -> U64
+
+solution_for_day : U64 -> Try(Solution, [NoSolutionFound])
 solution_for_day = |day| {
 	match day {
 		1 => Ok((Day01.part1, Day01.part2))
