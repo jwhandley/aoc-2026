@@ -29,12 +29,12 @@ Day02 :: {}.{
 
 	score = |acc, next| {
 		current_idx = acc % pattern.len()
-		remaining = pattern
+		cost = pattern
 			.drop_first(current_idx + 1)
 			.concat(pattern)
 			.find_first_index(|x| x == next) ?? 0
 
-		acc + remaining + 1
+		acc + cost + 1
 	}
 
 	expect part1("obbvb") == 16
