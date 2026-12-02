@@ -4,17 +4,7 @@ Day01 :: {}.{
 		nums : List(U64)
 		nums = input.split_on("\n").keep_oks(|l| U64.from_str(l))
 
-		counts : Dict(U64, U64)
-		counts = nums.fold(
-			Dict.empty(),
-			|acc, next| acc.update(
-				next,
-				|v| match v {
-					Ok(value) => Ok(value + 1)
-					Err(Missing) => Ok(1)
-				},
-			),
-		)
+		counts = histogram(nums)
 
 		result = counts
 			.to_list()
@@ -25,18 +15,27 @@ Day01 :: {}.{
 		result.fold(1, U64.times)
 	}
 
+	a.Hashable : where [a.is_eq : a, a -> Bool, a.to_hash : a, Hasher -> Hasher]
+
+	histogram : List(a) -> Dict(a, U64) where [a.Hashable]
+	histogram = |items| items.fold(
+		Dict.empty(),
+		|acc, next| acc.update(
+			next,
+			|v| match v {
+				Ok(value) => Ok(value + 1)
+				Err(Missing) => Ok(1)
+			},
+		),
+	)
+
 	part2 : Str -> U64
 	part2 = |input| {
 		nums : List(U64)
 		nums = input.split_on("\n").keep_oks(|l| U64.from_str(l))
 
-		counts = nums.fold(
-			Dict.empty(),
-			|state, next| {
-				total = (state.get(next) ?? 0.U64) + 1
-				state.insert(next, total)
-			},
-		)
+		counts = histogram(nums)
+
 		result = counts
 			.to_list()
 			.sort_by(|(_, v)| v)
