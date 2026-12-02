@@ -10,6 +10,7 @@ import cli.Path
 import cli.Env
 import cli.OsStr
 import Solutions/Day01 as Day01
+import Solutions/Day02 as Day02
 
 main! = |args| {
 	match run!(args) {
@@ -87,6 +88,7 @@ solution_for_day : U64 -> Try(Solution, [NoSolutionFound])
 solution_for_day = |day| {
 	match day {
 		1 => Ok((Day01.part1, Day01.part2))
+		2 => Ok((Day02.part1, Day02.part2))
 		_ => Err(NoSolutionFound)
 	}
 }
