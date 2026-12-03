@@ -2,18 +2,16 @@ Day03 :: {}.{
 	Coord : { row : I64, col : I64 }
 
 	parse_coords : Str -> List(Coord)
-	parse_coords = |input|
-		input.split_on("\n").map_with_index(
-			|line, row| line.to_utf8().map_with_index(
-				|c, col| {
-					if c == '#' {
-						Ok({ row: row.to_i64_wrap(), col: col.to_i64_wrap() })
-					} else {
-						Err(ItemWasGround)
-					}
-				},
-			),
-		).join().keep_oks(|v| v)
+	parse_coords = |input| input.split_on("\n").fold_with_index(
+		[],
+		|coords, line, row| line.to_utf8().fold_with_index(
+			coords,
+			|acc, c, col| match c {
+				'#' => acc.append({ row: row.to_i64_wrap(), col: col.to_i64_wrap() })
+				_ => acc
+			},
+		),
+	)
 
 	solve : Str, (I64, I64 -> Bool) -> U64
 	solve = |input, accept_edge| {
