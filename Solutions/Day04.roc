@@ -35,13 +35,7 @@ Day04 :: {}.{
 	matches : List(U8), U64 -> Bool
 	matches = |barcode, n| {
 		chunks = barcode.chunks_of(n)
-		chunks.all(
-			|c| if c.len() < n {
-				True
-			} else {
-				chunks.all(|v| can_make(c, v))
-			},
-		)
+		chunks.all(|c| c.len() < n or chunks.all(|v| can_make(c, v)))
 	}
 
 	expect part1("?rv") == 2
