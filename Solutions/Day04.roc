@@ -18,19 +18,21 @@ Day04 :: {}.{
 	}
 
 	can_make : List(U8), List(U8) -> Bool
-	can_make = |instructions, barcode| {
-		if (instructions.is_empty()) return False
+	can_make = |instructions, barcode| barcode.fold_with_index(
+		True,
+		|acc, b, i| match acc {
+			False => False
+			True => {
+				v = instructions.get_wrap(i) ?? '!'
 
-		for i in 0..<barcode.len() {
-			b = barcode.get(i) ?? '.'
-			v = instructions.get_wrap(i) ?? '!'
+				if b != '?' and v != '?' and b != v {
+					return False
+				}
 
-			if b != '?' and v != '?' and b != v {
-				return False
+				True
 			}
-		}
-		True
-	}
+		},
+	)
 
 	matches : List(U8), U64 -> Bool
 	matches = |barcode, n| {
