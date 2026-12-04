@@ -1,16 +1,16 @@
 Day04 :: {}.{
 	part1 : Str -> U64
-	part1 = |input| input.split_on("\n").map(fewest_instructions).sum()
+	part1 = |input| input.split_on("\n").map(solve).sum()
 
 	part2 : Str -> U64
 	part2 = |input| {
 		barcode = input.to_utf8().keep_if(|c| c != '\n') |> Str.from_utf8_lossy
-		fewest_instructions(barcode)
+		solve(barcode)
 	}
 
-	fewest_instructions = |barcode| {
+	solve = |barcode| {
 		bytes = barcode.to_utf8()
-		for n in 1..=bytes.len() {
+		for n in 1..<bytes.len() {
 			if (matches(bytes, n)) return n
 		}
 
@@ -20,17 +20,11 @@ Day04 :: {}.{
 	can_make : List(U8), List(U8) -> Bool
 	can_make = |instructions, barcode| barcode.fold_with_index(
 		True,
-		|acc, b, i| match acc {
-			False => False
-			True => {
-				v = instructions.get_wrap(i) ?? '!'
-
-				if b != '?' and v != '?' and b != v {
-					return False
-				}
-
-				True
-			}
+		|acc, b, i| acc and match (b, instructions.get_wrap(i)) {
+			('?', _) => True
+			(_, Ok('?')) => True
+			(x, Ok(y)) => x == y
+			_ => False
 		},
 	)
 
