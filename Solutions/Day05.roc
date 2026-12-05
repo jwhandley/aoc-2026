@@ -7,7 +7,7 @@ Day05 :: {}.{
 		|> List.sum
 
 	part2 : Str -> U64
-	part2 = |input| input |> parse_input |> search2
+	part2 = |input| input |> parse_input |> solve
 
 	search : Set(Instruction), U64, U64, Set(U64) -> Set(U64)
 	search = |instructions, current, depth, answers| if depth == 0 {
@@ -26,37 +26,35 @@ Day05 :: {}.{
 			.join_map(|v| search(instructions, v, depth - 1, answers.insert(v)))
 	}
 
-	search2 : Set(Instruction) -> U64
-	search2 = |instructions| {
-		var $seen = Set.empty()
-		var $queue = [0.U64]
+	solve : Set(Instruction) -> U64
+	solve = |instructions| search2(instructions, Set.empty(), [0])
 
-		while True {
-			match $queue {
-				[] => break
-				[current, .. as rest] => {
-					$queue = rest
-
-					for i in instructions {
-						next = match i {
-							Push(n) => current * 10 + n
-							Mul(n) => current * n
-							Div(n) => current / n
-							Map(from, to) => replace_digits(current, from, to)
-							Oct => to_octal(current)
-							Bksp => current / 10
-						}
-
-						if !$seen.contains(next) and to_digits(next).len() <= 4 {
-							$seen = $seen.insert(next)
-							$queue = $queue.append(next)
-						}
+	search2 : Set(Instruction), Set(U64), List(U64) -> U64
+	search2 = |instructions, seen, queue| match queue {
+		[] => seen.to_list().sum()
+		[current, .. as rest] => {
+			(q2, seen2) = instructions.fold(
+				(rest, seen),
+				|(q, s), i| {
+					next = match i {
+						Push(n) => current * 10 + n
+						Mul(n) => current * n
+						Div(n) => current / n
+						Map(from, to) => replace_digits(current, from, to)
+						Oct => to_octal(current)
+						Bksp => current / 10
 					}
-				}
-			}
-		}
 
-		$seen.to_list().sum()
+					if !s.contains(next) and to_digits(next).len() <= 4 {
+						(q.append(next), s.insert(next))
+					} else {
+						(q, s)
+					}
+				},
+			)
+
+			search2(instructions, seen2, q2)
+		}
 	}
 
 	replace_digits : U64, U64, U64 -> U64
