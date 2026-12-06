@@ -3,8 +3,6 @@ Day06 :: {}.{
 	part1 = |input| {
 		graph = parse_graph(input)
 
-		dbg sqrt(graph.len())
-
 		degree = degrees(graph)
 		corners = degree.keep_if(|(_k, v)| v == 2).keys()
 		dists = corners.map(|n| search(graph, [(n, 0)], Dict.from_list([(n, 0)])))
@@ -18,6 +16,18 @@ Day06 :: {}.{
 
 	part2 : Str -> U64
 	part2 = |input| {
+		coords = get_coords(input) ?? Dict.empty()
+
+		t1 = (47, 30)
+		t2 = (29, 59)
+		t3 = (56, 35)
+
+		result = solve(coords, [t1, t2, t3], 2026) ?? (0, 0)
+
+		(result.0 * 100 + result.1).to_u64_wrap()
+	}
+
+	get_coords = |input| {
 		graph = parse_graph(input)
 
 		size = sqrt(graph.len())
@@ -26,83 +36,79 @@ Day06 :: {}.{
 		corners = degree.keep_if(|(_k, v)| v == 2).keys()
 		dists = corners.map(|n| (n, search(graph, [(n, 0)], Dict.from_list([(n, 0)])))) |> Dict.from_list
 
-		# Start with corner[0] == (0, 0)
-		# dists[0] is therefore x + y for all points
-		# The node with the highest dist[0] is the other corner, i.e. (size-1, size-1)
-		# The other corners are (size-1, 0) and (0, size-1)
-		#
-
-		top_left = corners.first() ?? 0
+		top_left = corners.first()?
 		bottom_right = corners.find_first(
 			|c| {
 				cost = dists.get(top_left) ?? Dict.empty()
 				cost.get(c).catch(|_| False, |v| v == 2 * size - 2)
 			},
-		) ?? 0
+		)?
 
-		top_right = corners.find_first(|c| c != top_left and c != bottom_right) ?? 0
+		top_right = corners.find_first(|c| c != top_left and c != bottom_right)?
 
-		coords = graph.keys().map(
+		coords = graph.keys().keep_oks(
 			|node| {
-				d_top_left = dists.get(top_left) ?? Dict.empty()
-				d_top_right = dists.get(top_right) ?? Dict.empty()
+				d_top_left = dists.get(top_left)?
+				d_top_right = dists.get(top_right)?
 
-				a = U64.to_i128(d_top_left.get(node) ?? 0)
-				b = U64.to_i128(d_top_right.get(node) ?? 0)
+				a = d_top_left.get(node)?.to_i128()
+				b = d_top_right.get(node)?.to_i128()
 
 				x = (a - b + size.to_i128() - 1) / 2
 				y = (a + b - (size.to_i128() - 1)) / 2
-				(node, (x, y))
+				Ok((node, (x, y)))
 			},
 		)
 			|> Dict.from_list
 
-		p1 = coords.get(1) ?? crash "Unreachable"
-		p2 = coords.get(2) ?? crash "Unreachable"
-		p3 = coords.get(3) ?? crash "Unreachable"
+		Ok(coords)
+	}
 
-		t1 = (47, 30)
-		t2 = (29, 59)
-		t3 = (56, 35)
+	solve : Dict(U64, Coord), List(Coord), U64 -> Try((I128, I128), _)
+	solve = |coords, ts, target| {
+		p1 = coords.get(1)?
+		p2 = coords.get(2)?
+		p3 = coords.get(3)?
 
-		(m, t) = find_transform([p1, p2, p3], [t1, t2, t3])
-		(dx, dy) = t
-		p = coords.get(2026) ?? crash "Bad"
-		(x, y) = m(p)
-
-		result = (x + dx, y + dy)
-
-		dbg { m: m((1, 1)), t, result }
-
-		# dbg { top_left, bottom_right, top_right, coords }
-
-		(result.0 * 100 + result.1).to_u64_wrap()
+		(m, t) = find_transform([p1, p2, p3], ts)?
+		p = coords.get(target)?
+		Ok(transform(p, m, t))
 	}
 
 	find_transform = |froms, tos| {
-		p1 = froms.first() ?? crash ""
-		pt = tos.first() ?? crash ""
-		for m in rotations {
-			t = translation(m(p1), pt)
+		p1 = froms.first()?
+		pt = tos.first()?
 
-			ts = List.map2(
-				froms,
-				tos,
-				|p, target| {
-					translation(m(p), target)
-				},
-			)
-			dbg { ts, t, m: m((1, 1)), froms, tos }
-			if (ts.all(|x| x == t)) return (m, t)
-		}
+		rotations.keep_oks(
+			|m| {
+				t = translation(m(p1), pt)
 
-		(|_| (1, 1), (0, 0))
+				ts = List.map2(
+					froms,
+					tos,
+					|p, target| {
+						translation(m(p), target)
+					},
+				)
+
+				if (ts.all(|x| x == t)) Ok((m, t)) else Err(Invalid)
+			},
+		).first()
 	}
 
-	rotations : List((I128, I128) -> (I128, I128))
+	Coord : (I128, I128)
+	Rotation : Coord -> Coord
+
+	transform : Coord, Rotation, Coord -> Coord
+	transform = |from, m, (dx, dy)| {
+		(x, y) = m(from)
+		(x + dx, y + dy)
+	}
+
+	rotations : List(Coord -> Coord)
 	rotations = [|(x, y)| (x, y), |(x, y)| (-x, y), |(x, y)| (x, -y), |(x, y)| (-x, -y), |(x, y)| (y, x), |(x, y)| (-y, x), |(x, y)| (y, -x), |(x, y)| (-y, -x)]
 
-	translation : (I128, I128), (I128, I128) -> (I128, I128)
+	translation : Coord, Coord -> Coord
 	translation = |(x1, y1), (x2, y2)| (x2 - x1, y2 - y1)
 
 	all_equal = |xs| Set.from_list(xs).len() == 1
@@ -178,6 +184,12 @@ Day06 :: {}.{
 		\\3-1
 		\\8-3
 
+	test2 = |input| {
+		coords = get_coords(input)?
+		result = solve(coords, [(11, 20), (10, 22), (12, 20)], 7)?
+		Ok(result)
+	}
+
 	expect part1(sample_graph) == 6
-	expect part2(sample_graph) == 1222
+	expect test2(sample_graph) == Ok((12, 22))
 }
