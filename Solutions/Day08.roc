@@ -1,22 +1,19 @@
 Day08 :: {}.{
-	part1 : Str -> U64
+	part1 : Str -> Str
 	part1 = |input| {
 		config = parse_input(input)
 		pw = solve(config)
-		dbg pw
-
-		0
+		pw
 	}
 
-	part2 : Str -> U64
+	part2 : Str -> Str
 	part2 = |input| {
 		config = parse_input(input)
 		config2 = { ..config, start: config.start + 100_000_000_000_000 }
 
 		pw = solve(config2)
-		dbg pw
 
-		0
+		pw
 	}
 
 	sample_input =

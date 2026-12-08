@@ -18,44 +18,45 @@ import Solutions/Day06 as Day06
 import Solutions/Day07 as Day07
 import Solutions/Day08 as Day08
 
-main! = |args| {
-	match run!(args) {
-		Ok((part1, part2)) => {
-			Stdout.line!("Part 1: ${part1.to_str()}")?
-			Stdout.line!("Part 2: ${part2.to_str()}")?
-			Ok({})
-		}
-		Err(InputNotFound) => {
-			Stderr.line!("Unable to find puzzle input for selected day. Are you sure it's downloaded?")?
-			Err(Exit(1))
-		}
-		Err(InvalidDay) => {
-			Stderr.line!("Invalid day provided. Days must be integers between 1 and 12.")?
-			Err(Exit(1))
-		}
-		Err(NoSolutionFound) => {
-			Stderr.line!("Unable to find a solution for the selected day.")?
-			Err(Exit(1))
-		}
-		Err(InvalidArgument) => {
-			name = Env.program_name!()?
-			Stdout.line!("Usage: ${name.display()} <day>")?
-			Ok({})
-		}
-	}
-}
+main! = |args| run!(args)
 
 run! = |args| {
 	match args {
+		["all"] => {
+			for day in 1..=12 {
+				match solution_for_day(day) {
+					Ok((part1, part2)) => {
+						input = input_for_day!(day)?
+
+						Stdout.line!("Solving day ${day.to_str()}")?
+						Stdout.line!("Part 1: ${part1(input).to_str()}")?
+						Stdout.line!("Part 2: ${part2(input).to_str()}")?
+						Stdout.line!(List.repeat('-', 20) |> Str.from_utf8_lossy)?
+					}
+					_ => {
+						return Ok({})
+					}
+				}
+			}
+			Ok({})
+		}
 		[x] => {
 			day = parse_day(x)?
-
 			(part1, part2) = solution_for_day(day)?
+
 			input = input_for_day!(day)?
 
-			Ok((part1(input), part2(input)))
+			Stdout.line!("Part 1: ${part1(input).to_str()}")?
+			Stdout.line!("Part 2: ${part2(input).to_str()}")?
+
+			Ok({})
 		}
-		_ => Err(InvalidArgument)
+		_ => {
+			name = Env.program_name!()?
+			Stdout.line!("Usage: ${name.display()} <day>")?
+
+			Ok({})
+		}
 	}
 }
 
@@ -93,14 +94,14 @@ Answer(a) : Str -> a
 solution_for_day : U64 -> Try(Solution, [NoSolutionFound])
 solution_for_day = |day| {
 	match day {
-		1 => Ok((Day01.part1, Day01.part2))
-		2 => Ok((Day02.part1, Day02.part2))
-		3 => Ok((Day03.part1, Day03.part2))
-		4 => Ok((Day04.part1, Day04.part2))
-		5 => Ok((Day05.part1, Day05.part2))
-		6 => Ok((Day06.part1, Day06.part2))
-		7 => Ok((Day07.part1, Day07.part2))
-		8 => Ok((Day08.part1, Day08.part2))
+		1 => Ok((|x| Day01.part1(x).to_str(), |x| Day01.part2(x).to_str()))
+		2 => Ok((|x| Day02.part1(x).to_str(), |x| Day02.part2(x).to_str()))
+		3 => Ok((|x| Day03.part1(x).to_str(), |x| Day03.part2(x).to_str()))
+		4 => Ok((|x| Day04.part1(x).to_str(), |x| Day04.part2(x).to_str()))
+		5 => Ok((|x| Day05.part1(x).to_str(), |x| Day05.part2(x).to_str()))
+		6 => Ok((|x| Day06.part1(x).to_str(), |x| Day06.part2(x).to_str()))
+		7 => Ok((|x| Day07.part1(x).to_str(), |x| Day07.part2(x).to_str()))
+		8 => Ok((|x| Day08.part1(x).to_str(), |x| Day08.part2(x).to_str()))
 		_ => Err(NoSolutionFound)
 	}
 }
