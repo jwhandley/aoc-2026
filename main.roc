@@ -16,6 +16,7 @@ import Solutions/Day04 as Day04
 import Solutions/Day05 as Day05
 import Solutions/Day06 as Day06
 import Solutions/Day07 as Day07
+import Solutions/Day08 as Day08
 
 main! = |args| {
 	match run!(args) {
@@ -99,6 +100,7 @@ solution_for_day = |day| {
 		5 => Ok((Day05.part1, Day05.part2))
 		6 => Ok((Day06.part1, Day06.part2))
 		7 => Ok((Day07.part1, Day07.part2))
+		8 => Ok((Day08.part1, Day08.part2))
 		_ => Err(NoSolutionFound)
 	}
 }
