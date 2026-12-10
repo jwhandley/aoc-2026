@@ -17,6 +17,7 @@ import Solutions/Day05 as Day05
 import Solutions/Day06 as Day06
 import Solutions/Day07 as Day07
 import Solutions/Day08 as Day08
+import Solutions/Day09 as Day09
 
 main! = |args| run!(args)
 
@@ -102,6 +103,7 @@ solution_for_day = |day| {
 		6 => Ok((|x| Day06.part1(x).to_str(), |x| Day06.part2(x).to_str()))
 		7 => Ok((|x| Day07.part1(x).to_str(), |x| Day07.part2(x).to_str()))
 		8 => Ok((|x| Day08.part1(x).to_str(), |x| Day08.part2(x).to_str()))
+		9 => Ok((|x| Day09.part1(x).to_str(), |x| Day09.part2(x).to_str()))
 		_ => Err(NoSolutionFound)
 	}
 }
